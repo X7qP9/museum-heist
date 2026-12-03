@@ -1,12 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
+import { DEFENSE_MODULES } from '@/data/defenses';
 import { EXHIBIT_BY_ID } from '@/data/exhibits';
-import { gameRepository } from '@/services/gameRepository';
+import { defenseUpgradeCost, incomePerSecond, storageCap, upgradeCost } from '@/domain/economy';
+import { createLocalGameRepository } from '@/services/gameRepository';
 import { hapticImpact, hapticNotify, hapticSelection } from '@/services/telegram';
 import type { DefenseModuleId, GameState, ScreenId } from '@/types/game';
-import { createInitialState, gameReducer } from './gameReducer';
-import { incomePerSecond, storageCap, upgradeCost, defenseUpgradeCost } from './rules';
-import { DEFENSE_MODULES } from '@/data/defenses';
-import { useToast } from '@/components/ui/ToastProvider';
+import { createInitialState, gameReducer, SAVE_VERSION } from './gameReducer';
+import { NOOP_NOTIFIER, type Notifier } from './notifier';
+
+const repository = createLocalGameRepository({
+  createInitialState,
+  saveVersion: SAVE_VERSION,
+});
 
 export type UpgradeResult = 'ok' | 'insufficient' | 'maxed';
 
@@ -24,9 +29,15 @@ interface GameContextValue {
 
 const GameContext = createContext<GameContextValue | null>(null);
 
-export function GameProvider({ children }: { children: ReactNode }) {
-  const { pushToast } = useToast();
-  const [state, dispatch] = useReducer(gameReducer, undefined, () => gameRepository.load());
+export function GameProvider({
+  children,
+  notifier = NOOP_NOTIFIER,
+}: {
+  children: ReactNode;
+  /** Optional boundary for user-visible feedback; no-ops when omitted. */
+  notifier?: Notifier;
+}) {
+  const [state, dispatch] = useReducer(gameReducer, undefined, () => repository.load());
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -53,14 +64,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   // Persist (debounced) so the prototype survives reloads.
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      void gameRepository.save(state);
+      void repository.save(state);
     }, 450);
     return () => window.clearTimeout(timer);
   }, [state]);
 
   useEffect(() => {
     const flush = () => {
-      void gameRepository.save(stateRef.current);
+      void repository.save(stateRef.current);
     };
     window.addEventListener('pagehide', flush);
     return () => window.removeEventListener('pagehide', flush);
@@ -85,20 +96,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!progress || !exhibit) return 'insufficient';
       if (progress.level >= exhibit.maxLevel) {
         hapticNotify('warning');
-        pushToast(`${exhibit.name} is maxed out`, 'warning');
+        notifier.notify(`${exhibit.name} is maxed out`, 'warning');
         return 'maxed';
       }
       const cost = upgradeCost(exhibit, progress.level);
       if (current.player.coins < cost) {
         hapticNotify('error');
-        pushToast('Not enough coins yet', 'warning');
+        notifier.notify('Not enough coins yet', 'warning');
         return 'insufficient';
       }
       dispatch({ type: 'upgradeExhibit', exhibitId });
       hapticImpact('medium');
       return 'ok';
     },
-    [pushToast],
+    [notifier],
   );
 
   const upgradeDefense = useCallback(
@@ -109,20 +120,20 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!progress || !module) return 'insufficient';
       if (progress.level >= module.maxLevel) {
         hapticNotify('warning');
-        pushToast(`${module.name} is fully upgraded`, 'warning');
+        notifier.notify(`${module.name} is fully upgraded`, 'warning');
         return 'maxed';
       }
       const cost = defenseUpgradeCost(module.baseCost, progress.level);
       if (current.player.coins < cost) {
         hapticNotify('error');
-        pushToast('Not enough coins yet', 'warning');
+        notifier.notify('Not enough coins yet', 'warning');
         return 'insufficient';
       }
       dispatch({ type: 'upgradeDefense', moduleId });
       hapticImpact('medium');
       return 'ok';
     },
-    [pushToast],
+    [notifier],
   );
 
   const selectExhibit = useCallback((exhibitId: string | null) => {
@@ -136,10 +147,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetGame = useCallback(() => {
-    void gameRepository.clear();
+    void repository.clear();
     dispatch({ type: 'hydrate', state: createInitialState() });
-    pushToast('Museum reset to a fresh wing', 'info');
-  }, [pushToast]);
+    notifier.notify('Museum reset to a fresh wing', 'info');
+  }, [notifier]);
 
   const value = useMemo<GameContextValue>(
     () => ({

@@ -2,7 +2,7 @@ import { DEFENSE_MODULES } from '@/data/defenses';
 import { DEFAULT_MUSEUM } from '@/data/museums';
 import { DEFAULT_PLAYER } from '@/data/player';
 import type { DefenseModuleId, DefenseProgress, GameState, ScreenId } from '@/types/game';
-import { defenseUpgradeCost, incomePerSecond, storageCap, upgradeCost } from './rules';
+import { defenseUpgradeCost, incomePerSecond, storageCap, upgradeCost } from '@/domain/economy';
 import { EXHIBIT_BY_ID } from '@/data/exhibits';
 
 export const SAVE_VERSION = 1;

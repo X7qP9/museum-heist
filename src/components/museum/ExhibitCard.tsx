@@ -6,7 +6,7 @@ import { EXHIBIT_BY_ID } from '@/data/exhibits';
 import { SHAPE_ICON } from '@/lib/assets';
 import { cn } from '@/lib/cn';
 import { formatCompact, formatRate } from '@/lib/format';
-import { exhibitIncome, upgradeCost } from '@/state/rules';
+import { exhibitIncome, upgradeCost } from '@/domain/economy';
 import { RarityChip } from '@/components/ui/RarityChip';
 import { useGame } from '@/state/GameProvider';
 

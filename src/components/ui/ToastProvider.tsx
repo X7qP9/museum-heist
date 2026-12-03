@@ -1,8 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Info, TriangleAlert } from 'lucide-react';
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-
-type ToastTone = 'success' | 'info' | 'warning';
+import type { ToastTone } from '@/state/notifier';
 
 interface Toast {
   id: number;

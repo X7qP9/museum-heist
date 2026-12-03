@@ -6,7 +6,7 @@ import { EXHIBITS, EXHIBIT_ORDER } from '@/data/exhibits';
 import { RARITIES, RARITY_ORDER } from '@/data/rarities';
 import { cn } from '@/lib/cn';
 import { formatRate } from '@/lib/format';
-import { exhibitIncome } from '@/state/rules';
+import { exhibitIncome } from '@/domain/economy';
 import { useGame } from '@/state/GameProvider';
 import type { RarityId } from '@/types/game';
 

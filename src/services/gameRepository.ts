@@ -1,7 +1,15 @@
-import { createInitialState, SAVE_VERSION } from '@/state/gameReducer';
 import type { GameState } from '@/types/game';
 
 const STORAGE_KEY = 'museum-heist:save:v1';
+
+/**
+ * What the storage layer needs from the game to rebuild and validate a fresh
+ * save. Injected so this module never imports reducer internals.
+ */
+export interface SaveSeed {
+  createInitialState(): GameState;
+  saveVersion: number;
+}
 
 /**
  * Persistence boundary. Swap the implementation for an HTTP client once the
@@ -16,14 +24,16 @@ export interface GameRepository {
 }
 
 class LocalGameRepository implements GameRepository {
+  constructor(private readonly seed: SaveSeed) {}
+
   load(): GameState {
-    const fallback = createInitialState();
+    const fallback = this.seed.createInitialState();
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return fallback;
 
       const parsed = JSON.parse(raw) as Partial<GameState>;
-      if (!parsed || parsed.version !== SAVE_VERSION) return fallback;
+      if (!parsed || parsed.version !== this.seed.saveVersion) return fallback;
 
       // Merge so new fields added in later builds keep sane defaults.
       return {
@@ -69,4 +79,6 @@ class LocalGameRepository implements GameRepository {
   }
 }
 
-export const gameRepository: GameRepository = new LocalGameRepository();
+export function createLocalGameRepository(seed: SaveSeed): GameRepository {
+  return new LocalGameRepository(seed);
+}

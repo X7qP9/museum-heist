@@ -3,6 +3,12 @@ import { EXHIBIT_BY_ID, EXHIBIT_ORDER } from '@/data/exhibits';
 import { RARITIES } from '@/data/rarities';
 import type { Exhibit, GameState } from '@/types/game';
 
+/**
+ * Pure game economy rules. Framework-independent: no React, no DOM, no state
+ * container - only data in, numbers out. A future backend can import the same
+ * formulas unchanged.
+ */
+
 /** Income of one owned exhibit at its current level, in coins per second. */
 export function exhibitIncome(exhibit: Exhibit, level: number): number {
   const rarity = RARITIES[exhibit.rarity];

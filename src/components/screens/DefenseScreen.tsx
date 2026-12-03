@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { DEFENSE_MODULES } from '@/data/defenses';
 import { formatCoins } from '@/lib/format';
-import { defenseUpgradeCost, maxSecurityScore, securityScore } from '@/state/rules';
+import { defenseUpgradeCost, maxSecurityScore, securityScore } from '@/domain/economy';
 import { useGame } from '@/state/GameProvider';
 import type { DefenseModuleId } from '@/types/game';
 

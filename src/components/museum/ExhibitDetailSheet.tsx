@@ -7,7 +7,7 @@ import { EXHIBIT_BY_ID } from '@/data/exhibits';
 import { RARITIES } from '@/data/rarities';
 import { SHAPE_ICON } from '@/lib/assets';
 import { formatCompact, formatRate } from '@/lib/format';
-import { exhibitIncome, upgradeCost } from '@/state/rules';
+import { exhibitIncome, upgradeCost } from '@/domain/economy';
 import { useGame } from '@/state/GameProvider';
 
 export function ExhibitDetailSheet() {
