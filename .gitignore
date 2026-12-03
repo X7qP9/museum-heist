@@ -1,0 +1,19 @@
+node_modules
+dist
+dist-ssr
+smoke-out
+*.local
+*.log
+.vite
+.DS_Store
+*.tsbuildinfo
+.env
+.env.local
+
+# temporary diagnostics / runner output at repo root
+/build*.txt
+/smoke*.txt
+/pids.txt
+/syntax*.txt
+/shots*.txt
+/final-check.txt
